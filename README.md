@@ -1,8 +1,12 @@
 # Weave
 
-**Name your agent. Tell it how you work. Give it the job.**
+**Give your AI agent the whole assignment.**
 
-Weave is a personal AI assistant for consultants, analysts, and researchers. Give it a brief in plain English. It can work through your notes, run the numbers, and draft a recommendation while you get on with something else.
+You ask an AI assistant to compare two bids. Five seconds later, you have a table. You check the small print, put both prices on a three-year basis, chase down an assumption about support, and rewrite the recommendation. Somewhere along the way, you became the assistant.
+
+Weave is a personal AI agent for consultants, analysts, and researchers who work on a Mac. Give it the bids, the spending limit, and the decision you need to make. It works through the comparison, checks the figures, and brings you a recommendation you can challenge. When the supplier changes the terms on Friday, you can pick up where you left off.
+
+**[Install Weave](#install-weave-on-your-mac)** · [Try the bid comparison](#the-client-just-cut-the-budget-by-20) · [Architecture](architecture.md)
 
 ## Install Weave on your Mac
 
@@ -22,39 +26,48 @@ When the installer finishes, open Finder and press **⇧⌘H** to go to your hom
 2. **Tell it how you work.** Try “Use British English. Lead with the decision. Flag any figure you can’t verify.”
 3. **Choose a model.** Select **Sign in with ChatGPT**, then **Open Browser**. For a local model, start [Ollama](https://ollama.com/) with a downloaded model before setup and choose **Ollama (running on your computer)**.
 
-Now give your agent an assignment. You set the goal and decide where it should stop for your approval. Weave can work out the steps.
-
 ## The client just cut the budget by 20%
 
-It’s Thursday afternoon. You have three proposals, a week of interview notes, and a steering committee meeting at nine. Paste the relevant material into Weave and give it a brief:
+You have £480,000 to spend over three years. The steering committee meets tomorrow. Try pasting this into Weave:
 
-> We now have £480,000. Compare all three proposals against the new ceiling. Include implementation costs. Flag anything the suppliers priced differently. Draft a one-page recommendation and give me the strongest argument against it. Show me where each figure came from.
+> North quoted £414,000 for implementation and £24,000 a year for support. South quoted £462,000 and £4,000 a year. Both contracts run for three years. Our limit is £480,000. Which bid should I recommend on cost? Show the arithmetic and tell me what to check before I sign.
 
-Weave can put annual fees and three-year quotes on the same footing, check the totals, and draft the brief. A blank beside migration costs deserves a follow-up question. Treating it as zero could make for a very expensive meeting.
+Here’s the comparison if both suppliers charge for support from day one.
 
-**Ask for a second pair of eyes.** Type `/delegation` to turn on extra help. Weave can give a separate reviewer a narrow job, such as checking every total against the original quotes. The reviewer can read the work and report discrepancies without changing your draft.
+| Three-year cost | North | South |
+| --- | ---: | ---: |
+| Implementation | £414,000 | £462,000 |
+| Support | £72,000 | £12,000 |
+| **Total** | **£486,000** | **£474,000** |
+| Against budget | £6,000 over | £6,000 under |
 
-**Choose where it should pause.** When Weave asks for permission, you can allow an action once, say no, or, where offered, allow that kind of work for the session. If an interruption leaves Weave unsure whether an action ran, you can continue without repeating it.
+South is the only bid within budget. Once Weave finishes, close it. Reopen it with the same provider profile and type:
 
-## Pick up the thread next week
+> North just confirmed that the first year of support is included. Update the recommendation. Give me two sentences for the committee.
 
-Weave keeps a searchable journal on your Mac. It keeps your working rules and preferences separate from project notes, past mistakes, and sources. Type `/memory` to see what it has saved. Tell it, *“Finance approved the May figures. The April forecast is still in the folder for reference.”* It can record which source to use and bring that distinction back when it matters.
+**The recommendation changes.** North now costs £462,000 over three years, £12,000 less than South. You have £18,000 to spare and a clear explanation for the committee.
 
-**Automatic rollover** keeps long assignments moving. Every AI model has a limit on how much it can read at once. As you approach that limit, Weave makes room locally. It carries forward recent exchanges, a task note when available, and relevant earlier material. You can keep working without starting a new chat or writing a handover.
+## How much of the job can you hand over?
 
-Reopen Weave with the same provider profile next week and ask, *“Who said migration was included? Find the original wording.”* Weave can retrieve earlier messages and tool results. Check the passage before you rely on it. A search can miss something, and a supplier can change its mind.
+**The second opinion.** Type `/delegation` to bring in a second agent. Ask Weave to give a reviewer the original quotes and check the recommendation against them. The reviewer can flag a discrepancy without editing your draft.
 
-## How Weave learns on the job
+**The follow-through.** When Weave asks permission, approve an action once, decline it, or allow it for the session where offered. If work stops halfway through and Weave can’t tell whether an action finished, you can continue without repeating it.
 
-**Your preferences.** Tell Weave, *“Lead with the decision. Put assumptions beside the figures. Keep the background for the appendix.”* Weave records corrections it recognises and keeps track of failed attempts. Type `/learn review` to choose which preferences to save. For a standing instruction, try `/rules add Show all costs excluding VAT unless I ask otherwise`.
+**The handover.** Weave keeps a searchable journal on your Mac. As the conversation fills the model’s working space, automatic rollover carries the latest exchanges, relevant earlier material, and any saved task note forward. You can keep working. Ask *“Where did North confirm that?”* and check the original wording before you sign.
 
-**Your recurring work.** Suppose each regional office uses a different name for the same cost category. After a successful task, Weave can turn the clean-up into a small reusable tool. It tries different approaches on examples, checks the answers, and activates a working version automatically. Next week it can apply the same rule directly.
+## What gets easier on the next assignment?
 
-**Small, tested updates.** When a new category appears, Weave can improve the tool and rerun the old examples alongside the new ones. Ask Weave to inspect, disable, or roll back a tool. You decide when to update the app itself.
+Tell Weave, *“Whenever we compare bids, show me what’s included in year one.”* Weave picks up corrections as you work. Use `/learn review` to save a preference, or set a standing rule with `/rules add Check first-year charges separately`.
+
+Weave keeps your working rules separate from project notes, sources, and past mistakes. You want the habit of checking first-year charges to travel from one assignment to the next. North’s pricing belongs to this bid. Type `/memory` to inspect the notes.
+
+**Weave builds its own tools for recurring work.** Suppose each office uses a different name for the same cost category. Weave can try several ways to reconcile the labels, test them on examples, and activate a working rule automatically. Next month it can apply that rule directly.
+
+When another office joins, Weave tests an update against both old and new examples. You can ask it to roll back a change or switch a tool off. You decide when to update the app itself.
 
 ## A lightweight Mac app
 
-The app takes about 291 MiB on disk. Weave keeps working files, memory, and learned tools in a separate folder on your Mac. Choose a hosted service or run a model locally. Local models need additional disk space and memory. Choose one that supports tools if you want Weave to take action.
+The Mac preview takes about 291 MiB on disk. Weave keeps your workspace and memory separate from the app. Choose a hosted service or run a model locally with Ollama. Local models need additional disk space and memory. Choose one that supports tools for multi-step work.
 
 For a work Mac, check your organisation’s software and data rules first. Hosted services can receive messages, earlier exchanges, file contents, and tool results. Learning can involve extra model calls. Local models can process prompts on your Mac. Weave can still use the network for tasks and model listings.
 
@@ -64,4 +77,4 @@ The installer leaves existing copies alone. To rebuild, quit Weave and move the 
 
 We tested this preview on macOS 27.2.1. We’re designing Weave for Mac because that’s what we use. We don’t have a Windows computer to test it on. We’ve tested ChatGPT sign-in. We don’t have an Anthropic subscription to test Claude sign-in. The Claude option uses a separate Anthropic API key.
 
-[Developer guide](BUILD.md) · [MIT licence](https://github.com/Kamentester/Weave-Terminal/blob/main/LICENSE) · [Report a problem](https://github.com/Kamentester/Weave-Terminal/issues)
+[Architecture](architecture.md) · [Developer guide](BUILD.md) · [MIT licence](https://github.com/Kamentester/Weave-Terminal/blob/main/LICENSE) · [Report a problem](https://github.com/Kamentester/Weave-Terminal/issues)
