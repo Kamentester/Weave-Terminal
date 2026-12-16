@@ -1,6 +1,6 @@
 # Weave architecture
 
-Weave runs a personal agent on a Mac. The model proposes actions and interprets results. Weave controls which tools run, records what happened, and selects what the model sees next. The user sets the brief and grants permissions.
+Weave runs a personal agent on a Mac. The user sets the brief and grants permissions. The model proposes actions. Weave controls execution, records results, and selects context.
 
 ```text
 Mac app → private workspace → agent loop ⇄ model provider
@@ -14,37 +14,47 @@ Mac app → private workspace → agent loop ⇄ model provider
 
 ## Follow one assignment
 
-Take the [bid comparison](README.md#the-client-just-cut-the-budget-by-20). North’s first year of support is included. Three parts of the system have different jobs:
+In the [bid comparison](README.md#the-client-just-cut-the-budget-by-20), North confirms that its price includes first-year support.
 
 | Question | Owner | What survives |
 | --- | --- | --- |
-| Where did North confirm the price? | [Conversation journal](ts/src/core/continuity.ts) | The user’s message and the surrounding exchange. |
-| Did the last action finish? | [Run state](ts/src/core/run_state.ts) | The current phase, the last confirmed action, and any action with an uncertain outcome. |
-| What should we check on the next bid? | [Working rules](ts/src/index.ts) and [preferences](ts/src/core/preference_file.ts) | A reusable instruction, such as checking first-year charges separately. |
+| Where did North confirm the price? | [Conversation journal](ts/src/core/continuity.ts) | The original exchange. |
+| What needs another check? | [Task graph](ts/src/core/tasks.ts) | Dependencies, blockers, and completion evidence. |
+| Where is the draft? | [Task workspace](ts/src/core/tasks.ts) | Working files and finished outputs. |
+| Did the last action finish? | [Run state](ts/src/core/run_state.ts) | Confirmed and uncertain actions. |
+| What carries into future bids? | [Rules](ts/src/index.ts) and [preferences](ts/src/core/preference_file.ts) | Check first-year charges separately. |
 
-A saved preference guides future work. The original message remains the evidence for this particular quote. The user still needs to confirm the supplier’s terms.
+## Task management and workspaces
+
+Ask Weave to track three tasks: **check the quotes → calculate totals → draft the recommendation**. Each arrow marks a prerequisite. Weave can start a task once all its prerequisites are complete. To finish it, the agent records what it checked. If work must wait, it records the blocker.
+
+When Weave reopens North’s quote, the [task graph](ts/src/core/tasks.ts) blocks the totals and draft. Checking the quote again releases the calculation. The draft waits for the revised totals. Independent tasks keep their status.
+
+Weave stores the graph in SQLite by project. Each update must match the current revision, so a stale update fails. After a restart or `/new`, the [agent loop](ts/src/core/loop.ts) can show the model a summary of open tasks. The summary prompts the agent to check the graph before resuming. Task records grant no permissions.
+
+Starting a task creates three folders: `work` for drafts, `tmp` for temporary files, and `outputs` for finished files. All three persist. [Task commands](ts/src/tools/bash.ts) run in `work` under existing shell permissions. With approval, Weave can copy a finished file to the project root. It refuses to overwrite an existing file.
 
 ## Execution and authority
 
-The [Swift host](ts/scripts/mac/main.swift) embeds Ghostty and launches the bundled Node runtime. It creates a private home at `~/.weave/agent/`, sets the working directory to `workspace/` inside it, and applies a [macOS sandbox profile](ts/scripts/mac/workspace.sb) to the agent process. This limits file access for the agent and its children. Network access remains available. The [standalone terminal build](BUILD.md) runs with the invoking shell’s access.
+The [Swift host](ts/scripts/mac/main.swift) embeds Ghostty and launches Node in `~/.weave/agent/workspace/`. The [Mac sandbox](ts/scripts/mac/workspace.sb) limits file access for the agent and its children. Network access remains available. The [standalone build](BUILD.md) inherits shell access.
 
-The [agent loop](ts/src/core/loop.ts) assembles a request, receives a reply, dispatches permitted calls, and returns their results to the model. [Provider adapters](ts/src/providers/index.ts) support hosted services and local inference. A hosted provider receives selected context, including relevant history and tool output.
+The [agent loop](ts/src/core/loop.ts) sends selected context, including history and tool results, to a hosted or local model through [provider adapters](ts/src/providers/index.ts).
 
 [Stream assembly](ts/src/core/stream_tool_calls.ts) keeps partial calls separate. The [registry](ts/src/core/registry.ts) applies [policy](ts/src/core/policy.ts) before executing a tool. Policy can allow, deny, or ask. Session grants use an approval key. A retrieved message cannot renew an old approval.
 
-Delegation is off by default. With `/delegation` enabled, the [delegation gate](ts/src/core/delegation_gate.ts) evaluates whether to split the work. [Subagents](ts/src/core/subagent.ts) receive scoped assignments. A reviewer reports findings to the parent, which prepares the answer.
+Delegation defaults to off. When enabled, the [gate](ts/src/core/delegation_gate.ts) assesses whether to split work among [subagents](ts/src/core/subagent.ts).
 
 ## Continuity and recovery
 
-The SQLite journal stores the conversation independently of the model’s input limit. The scope key combines the resolved working directory with the provider kind, profile name, endpoint, and account identifier. Changing only the model preserves that scope. `/new` starts a separate conversation and leaves earlier records on disk.
+The SQLite journal groups conversations by project, provider profile, endpoint, and account. Switching models preserves that scope. `/new` starts a separate conversation.
 
-Before a model call, Weave estimates the space needed for instructions, tools, the current request, and history. Under pressure it keeps complete recent exchanges and matched tool calls and results where they fit. It can carry short excerpts with record identifiers, a saved task note, and relevant earlier passages. The model can retrieve exact text in pages. Type `/context` to inspect the current budget, rollover count, and task note. Retrieval can miss a relevant record.
+Before each call, Weave budgets space for instructions, tools, the request, and history. Under pressure it keeps recent exchanges, paired tool calls and results, and relevant excerpts. The model can retrieve earlier text by record identifier.
 
-After an interruption, [the terminal](ts/src/index.ts) offers recovery choices based on the run state. When an action’s outcome is uncertain, the user can continue without repeating it, retry once, or abandon the interrupted work. Check external effects before choosing a retry.
+After an interruption, [the terminal](ts/src/index.ts) offers to continue, retry once, or abandon the work. Check uncertain effects before retrying.
 
 ## Incremental learning
 
-[Built-in hooks](ts/src/hooks/builtins.ts) record recognised signals and tool failures. [Memory](ts/src/core/memory.ts) holds longer-lived notes. The [context router](ts/src/core/overlay_router.ts) selects relevant material for the current request. Use `/memory` to inspect notes and `/learn review` to review preferences.
+[Hooks](ts/src/hooks/builtins.ts) record signals and failures. The [context router](ts/src/core/overlay_router.ts) selects relevant [notes](ts/src/core/memory.ts). Ask Weave to review preferences and choose which corrections to save.
 
 ## Why pair a skill with a command?
 
@@ -77,6 +87,7 @@ An update must demonstrate an improvement and pass earlier controls alongside th
 ## Check the design
 
 - [Journal tests](ts/test/core/continuity.test.ts): rollover within a tool turn, restart, and profile isolation.
+- [Task tests](ts/test/core/tasks.test.ts): dependency changes, stale updates, workspace separation, and delivery permissions.
 - [Recovery tests](ts/test/core/loop_recovery.test.ts): interrupted work and replay decisions.
 - [Tool tests](ts/test/core/skill_cli.test.ts): automatic reuse, rejected regressions, stale revisions, and rollback.
 - [Mac checks](ts/scripts/mac/verify-home.mjs): onboarding, private workspace boundaries, model selection, and restart.
