@@ -46,7 +46,31 @@ After an interruption, [the terminal](ts/src/index.ts) offers recovery choices b
 
 [Built-in hooks](ts/src/hooks/builtins.ts) record recognised signals and tool failures. [Memory](ts/src/core/memory.ts) holds longer-lived notes. The [context router](ts/src/core/overlay_router.ts) selects relevant material for the current request. Use `/memory` to inspect notes and `/learn review` to review preferences.
 
+## Why pair a skill with a command?
+
+**The skill tells Weave when to use a tool and how to call it. The command does the repeatable work.** The model decides whether the method fits the assignment.
+
+Suppose three offices send monthly cost reports. Weave can treat `" Travel "` and `"travel"` as the same label once you agree that spaces and capitalisation have no significance. Whether “mileage” belongs under “travel” is a separate accounting decision.
+
+Weave generates a short Markdown guide from the active command revision. Following the [skill standard](ts/src/core/skills.ts), the [context router](ts/src/core/overlay_router.ts) offers the guide without including the SQL. For example:
+
+> **When:** Normalise labels with stray spaces and capitals.
+>
+> **Run:** Call `skill_cli` with action `run`, name `normalise-label`, and the supplied text.
+
+The [command-line interface (CLI)](ts/src/index.ts) exposes the same operation. With `weave` on your path, run this in a project that has learned the example:
+
+```sh
+printf ' Travel ' | weave --skill-cli normalise-label
+```
+
+Both routes use the same [runner](ts/src/core/skill_cli.ts) and return `travel`. The command runs locally without a model call. The surrounding conversation and the learning step can still use a model.
+
+A recipe written entirely in prose leaves the model to reconstruct the procedure on every run. A command alone leaves the agent to infer when it applies. Pairing them keeps the instructions short and gives Weave a specific operation it can test, reuse, and repair.
+
 After eligible work, [skill learning](ts/src/core/skill_learning.ts) can ask the model for a reusable method. For a [generated command](ts/src/core/skill_cli.ts), Weave compares alternatives on synthetic examples. It can combine compatible steps from different candidates. Each candidate runs in a separate process against an in-memory SQLite database with restricted operations and a time limit.
+
+In the [label test](ts/test/core/skill_cli.test.ts), one candidate trims spaces and another converts text to lowercase. Both fail alone. Combining their working steps passes all three examples.
 
 An update must demonstrate an improvement and pass earlier controls alongside the new examples. A verified revision activates automatically. The previous version supports rollback. Passing examples establish behaviour on those cases alone. These changes affect project tools. Updating the application requires a separate installation.
 
