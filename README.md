@@ -50,13 +50,17 @@ The app takes about 291 MiB on disk. Weave keeps working files, memory, and lear
 For a work Mac, check your organisation’s software and data rules first. Hosted services can receive messages, earlier exchanges, file contents, and tool results. Learning can involve extra model calls. Local models can process prompts on your Mac. Weave can still use the network for tasks and model listings.
 
 <details>
-<summary>Install with one Terminal command</summary>
+<summary>Build Weave on your Mac with one Terminal command</summary>
+
+You’ll need Apple’s Command Line Tools. If you don’t have them, run `xcode-select --install` and finish the installation first.
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/Kamentester/Weave-Terminal/v0.1.0-preview.1/install.sh | /bin/bash
+curl -qfsSL https://raw.githubusercontent.com/Kamentester/Weave-Terminal/7d3ea2912eed8ea62dcf238673cb8eb25c63af32/install.sh | /bin/bash
 ```
 
-The [installer](https://github.com/Kamentester/Weave-Terminal/blob/v0.1.0-preview.1/install.sh) checks the download and installs Weave in your own Applications folder. It leaves an existing copy alone. To update, quit Weave and replace the app in Finder. Your work stays in your home folder.
+The [installer](https://github.com/Kamentester/Weave-Terminal/blob/7d3ea2912eed8ea62dcf238673cb8eb25c63af32/install.sh) downloads a fixed version of Weave’s source code and compiles it on your Mac. It checks the downloads for two prebuilt components, Node.js and the Ghostty terminal library, and uses the project’s locked dependencies. You don’t need Homebrew or a separate Node.js installation.
+
+Open **Weave Terminal** in your home folder’s **Applications** folder. The script leaves existing copies alone. To rebuild, quit Weave and move the old app aside first. Your workspace stays in place.
 
 </details>
 
