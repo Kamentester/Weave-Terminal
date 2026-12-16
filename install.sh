@@ -25,7 +25,7 @@ trap 'exit 1' HUP INT TERM
 xcode-select -p >/dev/null 2>&1 && xcrun --find swiftc >/dev/null 2>&1 || fail "Install Apple's Command Line Tools with xcode-select --install, then try again."
 export TMPDIR="$tmp/"
 export GIT_TERMINAL_PROMPT=0
-commit=de743f3db4ef7c649f76ec1bb716b6b8a36bd1bd
+commit=63b893d6f1ffd0126df64b022cb444ca031c07d6
 echo "1/4  Getting the Weave source..."
 git init -q "$tmp/source"
 git -C "$tmp/source" fetch -q --depth=1 https://github.com/Kamentester/Weave-Terminal.git "$commit"
