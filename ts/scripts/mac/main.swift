@@ -325,7 +325,7 @@ private func checkSurface(_ view:TerminalView,_ window:NSWindow) {
     var columns:UInt16 = 0
     let deadline = Date().addingTimeInterval(18)
     func enter(_ line:String, submit:Bool=true) {
-        let codes:[Character:UInt16] = ["m":46,"o":31,"d":2,"a":0,"s":1,"r":15,"\u{1b}":53,"/":44,"h":4,"e":14,"l":37,"p":35,"q":12,"u":32,"i":34,"t":17,"\r":36]
+        let codes:[Character:UInt16] = ["6":22,".":47,"3":20,"-":27,"m":46,"o":31,"d":2,"a":0,"s":1,"r":15,"\u{1b}":53,"/":44,"h":4,"e":14,"l":37,"p":35,"q":12,"u":32,"i":34,"t":17,"\r":36]
         for ch in line+(submit ? "\r" : "") {
             let e = NSEvent.keyEvent(with:.keyDown,location:.zero,modifierFlags:[],timestamp:0,windowNumber:window.windowNumber,context:nil,characters:String(ch),charactersIgnoringModifiers:String(ch),isARepeat:false,keyCode:codes[ch]!)!
             view.keyDown(with:e)
@@ -356,7 +356,7 @@ private func checkSurface(_ view:TerminalView,_ window:NSWindow) {
                 if restarted {
                     stage=5;enter("\u{1b}",submit:false)
                 } else {
-                    stage=2;enter("astra",submit:false)
+                    stage=2;enter("6.3-astra",submit:false)
                 }
             } else if stage==2 && text.contains("1/1") && text.contains("gpt-6.3-astra") {
                 stage=3;enter("")

@@ -1,76 +1,67 @@
 # Weave
 
-Weave is a personal AI assistant for Mac. You can leave work half-finished, close the app, and pick up the conversation tomorrow.
+**A personal AI assistant for consultants, analysts, and researchers.**
 
-Say you’re organising a school trip. On Monday, you agree on a budget. On Tuesday, a parent asks about wheelchair access. By Friday, you’ve compared six venues and forgotten why you ruled out the first one.
+Give Weave an assignment in plain English, from comparing supplier bids to finding contradictions in interview notes. It can work through the steps on its own, check the result, and bring you the questions that need a decision. It remembers where you left off and learns how you like the work done.
 
-You can ask Weave:
+[Download Weave for Mac](https://github.com/Kamentester/Weave-Terminal/releases/download/v0.1.0-preview.1/Weave.dmg) · Apple silicon · macOS 14 or later · 100 MiB
 
-> Why did we drop the science museum? Find the original note and show me what it said.
+This is an early preview. Apple hasn’t notarised it, so macOS may block it. We tested it on macOS 27.2.1. [Installation and model choices](#get-started)
 
-Weave can search the conversation and bring back the passage. You can check the wording yourself before you tell thirty families where to meet.
+## The client just cut the budget by 20%
 
-## Getting started
+It’s Thursday afternoon. You have three proposals, a week of interview notes, and a steering committee meeting at nine. Paste the relevant material into Weave and give it a brief:
 
-**Weave is in early testing.** We’ve tested the Mac app on Apple silicon. This repository contains the source code. We don’t have a public, ready-to-install Mac download yet.
+> We now have £480,000. Compare all three proposals against the new ceiling. Include implementation costs. Flag anything the suppliers priced differently. Draft a one-page recommendation and give me the strongest argument against it. Show me where each figure came from.
 
-If you already have the app, open **Weave Terminal**. Weave asks what you’d like to call it and what it should call you. Press **Enter** to skip a question.
+Weave can break the assignment into smaller jobs, run calculations, compare the results, and draft the brief. If one supplier quotes an annual fee and another quotes a three-year total, you can ask it to put both on the same basis. If a supplier left migration costs blank, you want a question for the supplier. Treating a blank as zero could make for a very expensive meeting.
 
-Choose **Sign in with ChatGPT**, then **Open Browser**. Sign in and return to Weave. You can type in your own words or paste something with **⌘V**.
+You decide what to recommend. If the committee wants a different spending limit, ask Weave to rerun the comparison and show which conclusions change.
 
-Here’s a first conversation you can try with made-up details:
+## Pick up the thread next week
 
-> We have £600 for 30 people, including transport. The coach costs £180. The museum charges £12 per person. Can we afford it? Show me what’s left and what we still need to check.
+Every AI model has a limit on how much it can read at once. Weave keeps a searchable journal on your Mac and gives the model a smaller working set.
 
-Now add a detail:
+**Automatic rollover** keeps a long assignment moving. As the conversation fills up, Weave carries recent exchanges, the latest task note when available, and relevant earlier material into the next stretch of work. It makes room locally, without asking a model to summarise the conversation.
 
-> The museum’s lift will be out of service that week. We need step-free access. Keep the museum on the list in case we change the date.
+When the brief is ready, close the app and reopen it with the same provider profile. Ask, *“Who said migration was included? Find the original wording.”* Weave can look up the exchange, including earlier tool results. Check the passage before you rely on it. A search can miss something, and a supplier can change its mind.
 
-Quit with **⌘Q**. When you reopen Weave with the same account and provider, ask:
+## Teach it once. Refine it as you go.
 
-> Where did we get to with the trip?
+**Your preferences.** Tell Weave, *“Lead with the decision. Put assumptions beside the figures. Keep the background for the appendix.”* Weave picks up corrections as you work. Type `/learn review` to choose which ones to save.
 
-## Teach it how you work
+**Your recurring work.** Suppose each regional office uses a different name for the same cost category. After a successful task, Weave can turn the clean-up into a small reusable tool. It tries different approaches on examples, checks the answers, and activates a working version automatically. The next report can use the same rule without asking a model to work it out again.
 
-If Weave writes a long letter when you need a short message for parents, tell it:
+**Small, tested updates.** When a new category appears, Weave can improve the tool and rerun the old examples alongside the new ones. You can inspect the result, disable a tool, or ask Weave to restore the previous version. Those updates apply to the tools it learns. You choose when to install a new version of the app.
 
-> For school trips, put the date, cost, and reply deadline at the top. Keep the rest short enough to read on a phone.
+## A lightweight workspace with a choice of models
 
-Type `/learn review` to see which preferences Weave has picked up. Choose **Save preference** for anything you want it to remember.
+Weave keeps its working files, memory, and learned tools together on your Mac, separate from the app. Its 100 MiB download takes about 291 MiB on disk. You choose the AI model separately, so you can use a hosted service or a model running on your own computer.
 
-Weave can also make small tools for repetitive jobs. For example, ask it to count lunch choices when one family writes “Veg”, another writes “vegetarian”, and a third leaves the box blank. Tell it to count blanks as “still to reply”. Weave can test a counting rule on examples and automatically save it for the next trip. Check the first count yourself, especially the blanks.
+A local model needs its own disk space and memory. Choose one that supports tools if you want Weave to take action. The model you choose affects how much it can do independently.
 
-## What Weave remembers
+## Get started
 
-Weave keeps a searchable journal on your Mac. When a conversation gets long, it keeps the latest exchanges and a short note about the work, if one is available. It can look up older details as needed. It can still miss something, so ask for the original wording when a decision matters.
+1. [Download the disk image](https://github.com/Kamentester/Weave-Terminal/releases/download/v0.1.0-preview.1/Weave.dmg). Open it, drag **Weave Terminal** into **Applications**, and eject the disk image.
+2. Open **Weave Terminal**. Answer the introductory questions or press **Enter** to skip one.
+3. Choose **Sign in with ChatGPT**, then **Open Browser**. For a local model, start [Ollama](https://ollama.com/) with a downloaded model before setup and choose **Ollama (running on your computer)**.
+4. Try the brief above with invented figures. Ask Weave to show its calculations, then change one assumption.
 
-A few shortcuts are useful. Type them where you normally write a message.
+For a work Mac, check your organisation’s software and data rules first. Hosted services can receive messages, earlier exchanges, file contents, and tool results. Learning can involve extra model calls. Local models can process prompts on your Mac. Weave can still use the network for tasks and model listings.
 
-| To do this | Type |
-| --- | --- |
-| See the latest task note, if there is one | `/context` |
-| See the tools it has learned | `/skills` |
-| Choose a different AI model | `/model` |
-| Start a separate conversation | `/new` |
+<details>
+<summary>Install with one Terminal command</summary>
 
-Starting a new conversation leaves the old one on your Mac.
+```sh
+curl -qfsSL https://raw.githubusercontent.com/Kamentester/Weave-Terminal/v0.1.0-preview.1/install.sh | /bin/bash
+```
 
-## What leaves your Mac
+The [installer](install.sh) checks the download and installs Weave in your own Applications folder. It leaves an existing copy alone. To update, quit Weave and replace the app in Finder. Your work stays in your home folder.
 
-When you use ChatGPT or another online service, Weave sends it your message and the material it needs to answer. That can include earlier messages, file contents, and results from tools. Learning a new task can also involve extra requests. Your provider’s prices and usage limits apply.
-
-For the school trip, try using counts and made-up names. Leave children’s personal details out of the conversation. If Weave asks for permission to do something you don’t understand, decline and ask it to explain.
+</details>
 
 ## What we’ve tested
 
-We’re designing Weave for Mac because that’s what we use. We don’t have a Windows computer to test it on.
+We’re designing Weave for Mac because that’s what we use. We don’t have a Windows computer to test it on. We’ve tested ChatGPT sign-in. We don’t have an Anthropic subscription to test Claude sign-in. The Claude option uses a separate Anthropic API key.
 
-We’ve tested signing in with ChatGPT. We don’t have an Anthropic subscription to test signing in with Claude. The Claude option currently asks for an Anthropic API key, which is separate from a Claude subscription.
-
-## For developers
-
-[Build and test the terminal version](BUILD.md) · [How Weave manages a long conversation](ts/src/core/continuity.ts) · [How it learns a tool](ts/src/core/skill_cli.ts)
-
-## Licence
-
-MIT
+[Build from source](BUILD.md) · [MIT licence](LICENSE) · [Report a problem](https://github.com/Kamentester/Weave-Terminal/issues)

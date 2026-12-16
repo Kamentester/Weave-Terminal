@@ -21,10 +21,12 @@ const cli=join(res,"Weave/ts");
 const copy=(from,to)=>cpSync(from,to,{recursive:true,verbatimSymlinks:true,errorOnExist:true,force:false});
 mkdirSync(join(contents,"MacOS"),{recursive:true});
 mkdirSync(join(cli,"dist"),{recursive:true});
-execFileSync("/usr/bin/swiftc",["-swift-version","5","-I",join(kit,"Headers/libghostty"),
+execFileSync("/usr/bin/swiftc",["-target","arm64-apple-macos14.0","-swift-version","5","-I",join(kit,"Headers/libghostty"),
   join(ts,"scripts/mac/main.swift"),join(ts,"scripts/mac/Theme.swift"),join(kit,"libghostty.a"),"-lc++","-framework","Carbon",
   "-framework","Metal","-framework","QuartzCore","-o",join(contents,"MacOS/Weave")],{stdio:"inherit"});
 copy(join(kit,"Headers/Licenses"),join(res,"Licenses"));
+execFileSync("/usr/bin/strip",["-S","-x",join(contents,"MacOS/Weave")]);
+for(const file of ["LICENSE","THIRD_PARTY_NOTICES"])copy(join(ts,"..",file),join(res,"Licenses",file));
 copy(runtime,join(res,"runtime"));
 copy(join(ts,"scripts/mac/workspace.sb"),join(res,"workspace.sb"));
 const dist=join(ts,"dist");
