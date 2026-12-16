@@ -349,7 +349,7 @@ export class OnboardWizard {
         (deferred
           ? ` set the key via ${style.accent(envVar)} or \`weave --setup\` when ready.`
           : "") +
-        " change the model later with /models."
+        " change the model later with /model."
       )}`
     );
     return profile;

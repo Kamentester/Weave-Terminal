@@ -1,4 +1,5 @@
 import { execSync } from "child_process";
+import { taskShell } from "../core/tasks.js";
 import type { Tool, ToolResult } from "../core/types.js";
 
 export function bashTool(cwd: string): Tool {
@@ -12,6 +13,10 @@ export function bashTool(cwd: string): Tool {
         command: {
           type: "string",
           description: "The shell command to execute",
+        },
+        task_id: {
+          type: "string",
+          description: "Active task id. Runs in its work folder with private TMPDIR and WEAVE_OUTPUTS. Existing permissions still apply.",
         },
         timeout: {
           type: "number",
@@ -31,7 +36,7 @@ export function bashTool(cwd: string): Tool {
 
       try {
         const output = execSync(command, {
-          cwd,
+          ...(args.task_id === undefined ? {cwd} : taskShell(cwd,args.task_id)),
           encoding: "utf-8",
           timeout,
           maxBuffer: 1024 * 1024 * 5, // 5MB
@@ -45,7 +50,7 @@ export function bashTool(cwd: string): Tool {
         const exitCode = err.status ?? err.code ?? "unknown";
         return {
           status: "error",
-          output: output.slice(0, 50000) || `Command failed with exit code ${exitCode}`,
+          output: output.slice(0, 50000) || err.message || `Command failed with exit code ${exitCode}`,
           meta: { exit_code: String(exitCode), signal: err.signal ?? "" },
         };
       }

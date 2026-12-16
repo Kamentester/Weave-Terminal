@@ -98,7 +98,8 @@ describe("isEnterKey", () => {
 
 describe("resolveSlashInput", () => {
   it("expands partial slash commands to the selected match", () => {
-    assert.equal(resolveSlashInput("/pr"), "/provider");
+    assert.equal(resolveSlashInput("/re"), "/reload");
+    assert.equal(resolveSlashInput("/pr"), "/pr");
     assert.equal(resolveSlashInput("/mo"), "/model");
   });
 
@@ -106,8 +107,10 @@ describe("resolveSlashInput", () => {
     assert.equal(resolveSlashInput("/model llama"), "/model llama");
   });
 
-  it("uses selected match for ambiguous prefixes", () => {
-    assert.equal(resolveSlashInput("/m", 1), "/memory");
+  it("offers only the five conversation controls", () => {
+    assert.deepEqual([0,1,2,3,4,5].map(i=>resolveSlashInput("/",i)),
+      ["/new","/reload","/model","/thinking","/quit","/quit"]);
+    assert.equal(resolveSlashInput("/m",1), "/model");
   });
 });
 

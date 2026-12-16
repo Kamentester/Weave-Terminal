@@ -19,7 +19,7 @@ node "$WEAVE" --help
 From the same directory, run the focused checks for conversation recovery, tool learning, and model selection:
 
 ```sh
-node --import tsx --test test/core/{continuity,context_window,recall,session,loop_recovery,terminal,skill_cli,models}.test.ts
+node --import tsx --test test/core/{continuity,context_window,recall,session,loop_recovery,terminal,skill_cli,models,tasks}.test.ts test/ui/input.test.ts
 ```
 
 The tests use fixtures. They do not establish access to a live provider account.
@@ -34,7 +34,11 @@ node "$WEAVE"
 
 Choose a provider and follow the setup prompts. Reopen Weave from the same directory with the same provider profile to continue. The shell variable lasts for this terminal session.
 
-Use `/context` to inspect the current checkpoint and estimated input size. Use `/compact` to keep two recent exchanges in view. Weave can retrieve earlier text from the journal. The model still needs room for the current request, tool definitions, and reply.
+Type `/` to see five controls: `/new`, `/reload`, `/model`, `/thinking`, and `/quit`. Reloading keeps the conversation, refreshes profile and model settings, and clears session permissions.
+
+Try “Track the supplier quotes, check the totals, then draft a recommendation.” Ask “What’s waiting?” after you reopen Weave. If a supplier changes a price, ask Weave to reopen the quote check. The totals and recommendation then need a fresh check.
+
+Each task has separate folders for drafts, temporary files, and finished work. They stay in the project’s local state across restarts and new conversations. When Weave asks to copy a finished file into the project, check the destination. The copy requires an unused filename.
 
 ## Keep local data private
 

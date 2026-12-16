@@ -364,7 +364,7 @@ private func checkSurface(_ view:TerminalView,_ window:NSWindow) {
                 stage=4;enter("")
             } else if stage==4 || (stage==5 && !text.contains("Search models")) {
                 stage=6;enter("/help")
-            } else if stage==6 && text.contains("/learn") && text.contains("gpt-6.3-astra") {
+            } else if stage==6 && text.contains("/reload") && text.contains("gpt-6.3-astra") {
                 fputs("Model prompt responsive\n",stderr)
                 stage=7;checkPassed=true;enter("/quit")
             }
@@ -402,9 +402,12 @@ private func checkSurface(_ view:TerminalView,_ window:NSWindow) {
         } else if stage==1 && size.columns < columns {
             fputs("Resized: \(size.columns)x\(size.rows)\n",stderr)
             stage=2;enter("/help")
-        } else if stage==2 && text.contains("/learn") {
+        } else if stage==2 && text.contains("/reload") && text.contains("/thinking") && !text.contains("/learn") {
             fputs("Help visible after key events\n",stderr)
-            stage=3;checkPassed=true;enter("/quit")
+            stage=3;enter("/reload")
+        } else if stage==3 && text.contains("Permissions reset") {
+            fputs("Reload preserved conversation controls\n",stderr)
+            stage=4;checkPassed=true;enter("/quit")
         }
     }
 }

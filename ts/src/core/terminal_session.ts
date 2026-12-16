@@ -8,7 +8,7 @@ export function chooseModel(profile: ProviderProfile, value: string): string {
   if (profile.kind !== "codex") return value;
   const key = value.trim().toLowerCase();
   const found = getCodexModels().find(m => m.id === key || m.name.toLowerCase() === key);
-  if (!found) throw Error("Choose a listed ChatGPT model with /models.");
+  if (!found) throw Error("Choose a listed ChatGPT model with /model.");
   return found.id;
 }
 

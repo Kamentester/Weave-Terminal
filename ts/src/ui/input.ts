@@ -134,26 +134,12 @@ function disableExtendedKeyboard(): void {
 
 // ── Slash Commands definitions ───────────────────────────────────────────────
 
-const SLASH_COMMANDS = [
-  { name: "/help", desc: "Show available commands" },
-  { name: "/quit", desc: "Exit weave" },
-  { name: "/new", desc: "Start a fresh session" },
-  { name: "/resume", desc: "Restore recent conversation" },
-  { name: "/model", desc: "Switch LLM model" },
-  { name: "/provider", desc: "Switch provider" },
-  { name: "/config", desc: "Show current config" },
-  { name: "/onboard", desc: "Set up user profile" },
-  { name: "/memory", desc: "Show memory entries" },
-  { name: "/rules", desc: "Show, add, or remove rules" },
-  { name: "/persona", desc: "Show or change persona" },
-  { name: "/lint", desc: "Run memory linter" },
-  { name: "/skills", desc: "List loaded skills" },
-  { name: "/create-skill", desc: "Create a new skill" },
-  { name: "/learn", desc: "Show observations or use /learn review" },
-  { name: "/route", desc: "Classify a prompt" },
-  { name: "/tools", desc: "Toggle tool transcript" },
-  { name: "/thinking", desc: "Toggle thinking/reasoning blocks" },
-  { name: "/init-agent", desc: "Scaffold .weave/" },
+export const SLASH_COMMANDS = [
+  { name: "/new", desc: "Start a new conversation" },
+  { name: "/reload", desc: "Reload profile and model settings" },
+  { name: "/model", desc: "Choose a model" },
+  { name: "/thinking", desc: "Set reasoning effort" },
+  { name: "/quit", desc: "Quit Weave" },
 ];
 
 export function resolveSlashInput(buf: string, selectedIdx: number = 0): string {

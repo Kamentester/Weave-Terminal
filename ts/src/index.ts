@@ -14,7 +14,7 @@ import { HookRegistry } from "./hooks/registry.js";
 import { registerBuiltins } from "./hooks/builtins.js";
 import { loadShellHooks } from "./hooks/shell.js";
 import type { PreLlmCallArgs } from "./hooks/types.js";
-import { Input } from "./ui/input.js";
+import { Input, SLASH_COMMANDS } from "./ui/input.js";
 import { Renderer } from "./ui/render.js";
 import { Layout } from "./ui/layout.js";
 import { style } from "./ui/theme.js";
@@ -375,35 +375,6 @@ async function main() {
 
   const maxTurns = parseInt(flags["max-turns"] ?? "25", 10);
 
-  // Slash command definitions for the selector
-  const SLASH_COMMANDS: Array<{ name: string; description: string; action: string }> = [
-    { name: "/help", description: "Show available commands", action: "/help" },
-    { name: "/schedule", description: "Create and inspect scheduled jobs", action: "/schedule" },
-    { name: "/banners", description: "Show recent state banners", action: "/banners" },
-    { name: "/quit", description: "Exit weave", action: "/quit" },
-    { name: "/new", description: "Start a fresh session", action: "/new" },
-    { name: "/resume", description: "Import recent legacy conversation", action: "/resume" },
-    { name: "/context", description: "Show context budget and session details", action: "/context" },
-    { name: "/compact", description: "Keep the two latest exchanges in context", action: "/compact" },
-    { name: "/model", description: "Search and switch models", action: "/models" },
-    { name: "/provider", description: "Switch provider (arrow-key select)", action: "/provider" },
-    { name: "/config", description: "Show current config", action: "/config" },
-    { name: "/onboard", description: "Set up user profile", action: "/onboard" },
-    { name: "/memory", description: "Show memory entries", action: "/memory" },
-    { name: "/rules", description: "Show, add, or remove rules", action: "/rules" },
-    { name: "/persona", description: "Show or change persona (name, tone)", action: "/persona" },
-    { name: "/lint", description: "Run memory linter", action: "/lint" },
-    { name: "/skills", description: "List loaded skills", action: "/skills" },
-    { name: "/capabilities", description: "Show the capability graph", action: "/capabilities" },
-    { name: "/create-skill", description: "Create a new skill", action: "/create-skill" },
-    { name: "/learn", description: "Show observations or rollback refinements", action: "/learn" },
-    { name: "/route", description: "Classify a prompt", action: "/route" },
-    { name: "/tools", description: "Toggle tool transcript (on/off)", action: "/tools" },
-    { name: "/thinking", description: "Select thinking effort (off/low/medium/high/max)", action: "/thinking" },
-    { name: "/init-agent", description: "Scaffold .weave/ agent template", action: "/init-agent" },
-    { name: "/improve", description: "Score directive files (kernel, persona, skills)", action: "/improve" },
-    { name: "/delegation", description: "Toggle subagent delegation (on/off)", action: "/delegation" },
-  ];
 
   let running = true;
   let showToolTranscript = true;
@@ -438,6 +409,27 @@ async function main() {
   const execSlashCommand = async (cmd: string): Promise<boolean> => {
     if (cmd === "/quit" || cmd === "/exit" || cmd === "/q") return false;
     if (cmd === "/help" || cmd === "/h") { printSlashHelp(); return true; }
+    if (cmd === "/reload") {
+      const nextConfig = loadConfig(cwd);
+      const next = resolveProvider(nextConfig);
+      if (next.name !== providerProfile.name || next.kind !== providerProfile.kind ||
+          next.base_url !== providerProfile.base_url || next.account_id !== providerProfile.account_id) {
+        ui.info("The provider changed. Restart Weave to open its separate conversation.");
+        return true;
+      }
+      const nextName = loadUserProfile()?.agent_name || "weave";
+      activate(next);
+      config = nextConfig;
+      agentName = nextName;
+      ui.setAgentName(agentName);
+      showThinking = next.thinking_effort ?? showThinking;
+      ui.setShowThinking(showThinking !== "off");
+      ui.setThinkingLevel(showThinking);
+      registry.clearSessionPermissions();
+      conversation = continuity.history();
+      ui.info("Reloaded profile and model settings. Conversation kept. Permissions reset.");
+      return true;
+    }
     if (cmd === "/schedule" || cmd.startsWith("/schedule ")) {
       const store = new JobStore(createRuntimePaths(cwd).jobsFile);
       try {
@@ -770,19 +762,10 @@ async function main() {
       return true;
     }
     // Unknown command
-    console.log(`Unknown command: ${cmd}. Type /help for available commands.`);
+    printSlashHelp();
     return true;
   };
 
-  // Slash callback — opens selector when / is pressed at empty prompt
-  const slashCallback = async (): Promise<string | null> => {
-    const options = SLASH_COMMANDS.map(c => `${c.name}  ${c.description}`);
-    const selected = await input.select(options, "Commands:");
-    if (selected >= 0) {
-      return SLASH_COMMANDS[selected].action;
-    }
-    return null;
-  };
 
   // Initialize the TUI layout (scroll regions, fixed input area)
   if (activeLayout) {
@@ -834,10 +817,16 @@ async function main() {
     if (registry.get(tool.name)) throw Error("Session tool collision: "+tool.name);
     registry.register(tool);
   }
+  if (process.stdin.isTTY) {
+    registry.registerScoped({
+      name:"review_preferences", description:"When the user wants to review preferences, open the local chooser. Only the user can select and save a correction.",
+      parameters:{type:"object",properties:{}},
+      safety:{side_effect:"write",permission:"allow",reason:"Requires an explicit local selection and confirmation"},
+      async run(){ return {status:"ok",output:await reviewLearning(cwd,(options,title)=>input.select(options,title))}; }
+    });
+  }
   let conversation: Message[] = continuity.history();
-  if (conversation.length && !recoveryCard) ui.info("Conversation restored. /context shows session details.");
-  else if (!conversation.length && !recoveryCard && listSessionLogs(cwd).length)
-    ui.info("Use /resume to import the last legacy conversation.");
+  if (conversation.length && !recoveryCard) ui.info("Conversation restored.");
   let delegationEnabled = false;
   const rotateSession = (next?: typeof providerProfile) => {
     registry.clearSessionPermissions();
@@ -1098,7 +1087,7 @@ Flags:
   --help          Show this help
 
 Slash commands (in REPL):
-  /help /quit /new /model /provider /memory /rules /persona /lint /skills /learn /route /tools /thinking /init-agent /improve
+  ${SLASH_COMMANDS.map(c=>c.name).join(" ")}
 
 Examples:
   weave                             # Start REPL
@@ -1110,33 +1099,8 @@ Examples:
 }
 
 function printSlashHelp() {
-  console.log(`
-Slash commands:
-  /help           Show this help
-  /quit, /exit    Exit weave
-  /context         Show estimated input, rollovers, and checkpoint
-  /compact         Keep two recent exchanges and retain searchable history
-  /new, /clear     Start a fresh session
-  /model [name]   Show models or switch model
-  /provider [name] Show providers or switch provider
-  /onboard        Set up user profile
-  /config         Show current config
-  /memory [domain] Show memory entries\n  /rules [add|remove] Show, add, or remove rules\n  /persona [name|tone] Show or change persona
-  /lint           Run memory linter
-  /skills         List loaded skills
-  /capabilities   Show the capability graph (what weave can do, by owner)
-  /create-skill   Create a new skill
-  /learn [refinements|rollback <id>] Show observations or reverse a refinement
-  /route <prompt> Classify a prompt
-  /tools          Toggle tool transcript (on/off)
-  /thinking       Select thinking effort (off/low/medium/high/max)
-  /init-agent     Scaffold .weave/ agent template
-  /improve        Score directive files (kernel, persona, skills)
-
-Note: Conversation persists across prompts within a session, with a
-rolling context window — old turns retire to a recall store and return when
-relevant. Use /new to start fresh.
-`);
+  console.log("Commands:\n"+SLASH_COMMANDS.map(c=>c.name.padEnd(12)+c.desc).join("\n"));
+  console.log("Ask me to organise the work, check progress, or review what I remember.");
 }
 
 main().catch((err) => {

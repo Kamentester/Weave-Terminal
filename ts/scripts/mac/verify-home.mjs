@@ -53,11 +53,32 @@ console.log("Internal read/write and child command passed; direct, parent, and s
 console.log(run("/usr/bin/sandbox-exec",[...sandbox,"-e",probe],workspace).trim());
 assert.equal(readFileSync(outside,"utf8"),"unchanged");
 assert.ok(!existsSync(join(base,"new.txt")));
+const taskProbe=`
+import assert from "node:assert/strict";
+import {pathToFileURL} from "node:url";
+import {writeFileSync} from "node:fs";
+const {taskTools}=await import(pathToFileURL(process.argv[1]).href);
+const tools=taskTools(process.cwd());
+const call=(name,args)=>JSON.parse(tools.find(t=>t.name===name).run(args).output);
+const first=call("task_graph",{});
+if(!first.total){
+  call("task_update",{action:"add",id:"check",revision:0,title:"Check price"});
+  call("task_update",{action:"start",id:"check",revision:1});
+  const task=call("task_workspace",{id:"check"});
+  writeFileSync(task.areas[0].path+"/note","checked");
+}else{
+  assert.equal(first.tasks[0].status,"active");
+  assert.equal(call("task_workspace",{id:"check"}).areas[0].entries[0].name,"note");
+}
+`;
+for(let i=0;i<2;i++) run("/usr/bin/sandbox-exec",[...sandbox,"--input-type=module","-e",taskProbe,join(res,"Weave/ts/dist/core/tasks.js")],workspace);
+console.log("Task graph and workspace survived a fresh sandbox process.");
 const second=launch(base,false,0,["--check-theme"]);
 assert.match(second,/Theme controls passed/);
 assert.match(launch(base,false,0,["--check-saved"]),/Saved theme restored/);
 console.log("Carbon palette, live switching, reset, contrast, and custom theme persistence passed.");
 assert.match(second,/Help visible after key events/);
+assert.match(second,/Reload preserved conversation controls/);
 assert.match(second,/PASS: child exited/);
 assert.equal(readFileSync(join(workspace,"kept.txt"),"utf8"),"survived");
 const linked=mkdtempSync(join(tmp,"Weave link "));

@@ -10,6 +10,7 @@ import type {
 } from "./types.js";
 import { ToolRegistry } from "./registry.js";
 import { buildSystemPrompt } from "./system_prompt.js";
+import { taskHint } from "./tasks.js";
 import { HookRegistry } from "../hooks/registry.js";
 import { decomposeTask, orchestrate, shouldBypassSubagents, summariseResults, spawnSubagent, type SubagentResult, type SubagentTask } from "./subagent.js";
 import { createSession, updateSession, readProgress, appendProgress, clearProgress } from "./session.js";
@@ -193,7 +194,7 @@ export async function agentLoop(
   // Check if a model is configured
   if (!options.model) {
     return {
-      final_answer: "No model configured. Run /models to pick one.",
+      final_answer: "No model configured. Run /model to pick one.",
       turns: 0,
       messages: [],
       stop_reason: "no_model",
@@ -680,7 +681,8 @@ export async function agentLoop(
       // protocol learns the text tool: format it can fall back to.
       const downgradeNudge = capabilityNudgePending ? buildToolFormatNudge() : "";
       capabilityNudgePending = false;
-      const ephemeral = [injectedContext, recallBlock, overlayNudge, auditNudge, toolFormatNudgeThisTurn, downgradeNudge].filter(Boolean).join("\n\n");
+      const taskContext = registry.get("task_graph") ? taskHint(cwd) : "";
+      const ephemeral = [taskContext, injectedContext, recallBlock, overlayNudge, auditNudge, toolFormatNudgeThisTurn, downgradeNudge].filter(Boolean).join("\n\n");
 
       // Get tool definitions. spawn_subagent is only exposed when delegation
       // is enabled — otherwise the model has no path to create child agents.
@@ -1197,7 +1199,8 @@ export async function agentLoop(
   }
 
   const usedCli = traceSteps.some(s => /^tool:(skill_cli|manage_cli):/.test(s));
-  if (!awaitingUser && !matchedSkill && !maintenanceSkill && !usedCli) {
+  const onlyBookkeeping = traceSteps.length > 0 && traceSteps.every(s => /^tool:(task_graph|task_update|task_workspace|task_deliver|session_checkpoint|review_preferences):/.test(s));
+  if (!awaitingUser && !matchedSkill && !maintenanceSkill && !usedCli && !onlyBookkeeping) {
     // Detached, not awaited: trace distillation is a model call (bounded by
     // the 120s generation timeout) and awaiting it kept the user's prompt
     // locked long after the answer rendered. It is best effort by contract;
@@ -1384,6 +1387,8 @@ export async function agentLoop(
 import type { UncertainKind } from "./run_state.js";
 
 const UNCERTAIN_TOOL_MAP: Record<string, UncertainKind> = {
+  task_update: "write",
+  task_deliver: "write",
   write_file: "write",
   edit_file: "write",
   bash: "shell",
@@ -1398,10 +1403,12 @@ function classifyUncertainKind(toolName: string): UncertainKind | null {
 }
 
 function formatToolDisplay(toolName: string, args: Record<string, unknown>): string {
+  if (toolName === "bash" && typeof args.task_id==="string") return "Task "+args.task_id+": "+String(args.command);
   if (toolName === "bash") {
     return typeof args.command === "string" ? args.command : toolName;
   }
-  if (toolName === "write_file" || toolName === "edit_file") {
+  if (toolName === "task_update") return "task_update "+String(args.action)+" "+String(args.id);
+  if (toolName === "task_deliver" || toolName === "write_file" || toolName === "edit_file") {
     return typeof args.file_path === "string" ? args.file_path : toolName;
   }
   if (toolName === "web_fetch") {

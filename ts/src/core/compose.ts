@@ -16,6 +16,7 @@
 
 import { createDefaultRegistry, registerMcpTools } from "../tools/index.js";
 import { cliTools } from "./skill_cli.js";
+import { taskTools } from "./tasks.js";
 import { HookRegistry } from "../hooks/registry.js";
 import { registerBuiltins } from "../hooks/builtins.js";
 import { loadShellHooks } from "../hooks/shell.js";
@@ -57,6 +58,7 @@ export interface ComposeOptions {
 export function composeRuntime(cwd: string, options: ComposeOptions = {}): RuntimeComposition {
   const registry = createDefaultRegistry(cwd);
   for (const tool of cliTools(cwd)) registry.register(tool);
+  for (const tool of taskTools(cwd)) registry.register(tool);
   const hooks = new HookRegistry();
   registerBuiltins(hooks);
   if (options.shellHooks) loadShellHooks(options.shellHooks, hooks);

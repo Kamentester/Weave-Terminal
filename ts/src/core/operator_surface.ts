@@ -120,6 +120,7 @@ export function stateLabel(state: OperatorState): string {
 
 function describeAction(toolName: string, args: Record<string, unknown>): string {
   switch (toolName) {
+    case "task_deliver": return "Copy finished file";
     case "write_file": return "Write file";
     case "edit_file": return "Edit file";
     case "bash": return `Run command`;
@@ -136,9 +137,10 @@ function describeAction(toolName: string, args: Record<string, unknown>): string
 function describeTarget(toolName: string, args: Record<string, unknown>): string {
   if (toolName === "bash") {
     const cmd = typeof args.command === "string" ? args.command : "";
+    if (typeof args.task_id === "string") return "Task "+args.task_id+": "+cmd;
     return cmd.length > 60 ? cmd.slice(0, 57) + "..." : cmd || "(no command)";
   }
-  if (toolName === "write_file" || toolName === "edit_file") {
+  if (toolName === "task_deliver" || toolName === "write_file" || toolName === "edit_file") {
     return typeof args.file_path === "string" ? args.file_path : "(unknown path)";
   }
   if (toolName === "read_file") {
@@ -152,6 +154,7 @@ function describeTarget(toolName: string, args: Record<string, unknown>): string
 
 function describeEffect(toolName: string): string {
   switch (toolName) {
+    case "task_deliver": return "Creates a new project file and keeps the original";
     case "write_file": return "Creates or overwrites a file";
     case "edit_file": return "Modifies file contents";
     case "bash": return "Runs a shell command";
