@@ -1,0 +1,14 @@
+.weave/
+.weave_backup_stale/
+weave.config.json
+.env
+.env.*
+*.sqlite*
+*.pem
+*.key
+node_modules/
+ts/dist/
+.DS_Store
+.venv/
+__pycache__/
+*.pyc

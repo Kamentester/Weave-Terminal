@@ -1,0 +1,31 @@
+{
+  "name": "weave",
+  "version": "0.1.0",
+  "description": "A minimal coding agent with TypeScript core and Python providers",
+  "type": "module",
+  "bin": {
+    "weave": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "verify:build": "npm run build && node --import tsx --test test/core/terminal.test.ts test/core/continuity.test.ts test/core/skill_cli.test.ts",
+    "verify:accept": "npm run verify:build && node --import tsx --test test/core/context_window.test.ts test/core/recall.test.ts test/core/session.test.ts test/core/live_state.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/**/*.test.ts",
+    "test:hermetic": "bash scripts/test-hermetic.sh",
+    "test:hermetic:shuffled": "TEST_SHUFFLE=1 bash scripts/test-hermetic.sh"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tree-sitter": "^0.21.1",
+    "tree-sitter-typescript": "^0.23.2",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
