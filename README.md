@@ -1,12 +1,28 @@
 # Weave
 
-**A personal AI assistant for consultants, analysts, and researchers.**
+**Name your agent. Tell it how you work. Give it the job.**
 
-Give Weave a brief in plain English. It can work through a stack of notes, run the numbers, and write a recommendation while you get on with something else. It learns from your corrections and can build small tools for jobs you do every week. No coding required.
+Weave is a personal AI assistant for consultants, analysts, and researchers. Give it a brief in plain English. It can work through your notes, run the numbers, and draft a recommendation while you get on with something else.
 
-[Download Weave for Mac](https://github.com/Kamentester/Weave-Terminal/releases/download/v0.1.0-preview.1/Weave.dmg) · Apple silicon · macOS 14 or later · 100 MiB
+## Install Weave on your Mac
 
-This is an early preview. Apple hasn’t notarised it, so macOS may block it. We tested it on macOS 27.2.1. [Installation and model choices](#get-started)
+**We recommend the [one-command installer](https://github.com/Kamentester/Weave-Terminal/blob/7d3ea2912eed8ea62dcf238673cb8eb25c63af32/install.sh).** It builds Weave on your Mac. You’ll need Apple silicon and macOS 14 or later.
+
+Press **⌘ Space**, type **Terminal**, and press **Return**. Copy this line, paste it into Terminal, and press **Return**:
+
+```sh
+curl -qfsSL https://raw.githubusercontent.com/Kamentester/Weave-Terminal/7d3ea2912eed8ea62dcf238673cb8eb25c63af32/install.sh | /bin/bash
+```
+
+If the installer asks for Apple’s Command Line Tools, run `xcode-select --install`. Finish the installation, then paste the Weave command again.
+
+When the installer finishes, open Finder and press **⇧⌘H** to go to your home folder. Open **Applications**, then **Weave Terminal**.
+
+1. **Name your agent.** Tell it what to call you, too.
+2. **Tell it how you work.** Try “Use British English. Lead with the decision. Flag any figure you can’t verify.”
+3. **Choose a model.** Select **Sign in with ChatGPT**, then **Open Browser**. For a local model, start [Ollama](https://ollama.com/) with a downloaded model before setup and choose **Ollama (running on your computer)**.
+
+Now give your agent an assignment. You set the goal and decide where it should stop for your approval. Weave can work out the steps.
 
 ## The client just cut the budget by 20%
 
@@ -40,32 +56,12 @@ Reopen Weave with the same provider profile next week and ask, *“Who said migr
 
 The app takes about 291 MiB on disk. Weave keeps working files, memory, and learned tools in a separate folder on your Mac. Choose a hosted service or run a model locally. Local models need additional disk space and memory. Choose one that supports tools if you want Weave to take action.
 
-## Get started
-
-1. [Download the disk image](https://github.com/Kamentester/Weave-Terminal/releases/download/v0.1.0-preview.1/Weave.dmg). Open it, drag **Weave Terminal** into **Applications**, and eject the disk image.
-2. Open **Weave Terminal**. Answer the introductory questions or press **Enter** to skip one.
-3. Choose **Sign in with ChatGPT**, then **Open Browser**. For a local model, start [Ollama](https://ollama.com/) with a downloaded model before setup and choose **Ollama (running on your computer)**.
-4. Try the brief above with invented figures. Ask Weave to show its calculations, then change one assumption.
-
 For a work Mac, check your organisation’s software and data rules first. Hosted services can receive messages, earlier exchanges, file contents, and tool results. Learning can involve extra model calls. Local models can process prompts on your Mac. Weave can still use the network for tasks and model listings.
 
-<details>
-<summary>Build Weave on your Mac with one Terminal command</summary>
-
-You’ll need Apple’s Command Line Tools. If you don’t have them, run `xcode-select --install` and finish the installation first.
-
-```sh
-curl -qfsSL https://raw.githubusercontent.com/Kamentester/Weave-Terminal/7d3ea2912eed8ea62dcf238673cb8eb25c63af32/install.sh | /bin/bash
-```
-
-The [installer](https://github.com/Kamentester/Weave-Terminal/blob/7d3ea2912eed8ea62dcf238673cb8eb25c63af32/install.sh) downloads a fixed version of Weave’s source code and compiles it on your Mac. It checks the downloads for two prebuilt components, Node.js and the Ghostty terminal library, and uses the project’s locked dependencies. You don’t need Homebrew or a separate Node.js installation.
-
-Open **Weave Terminal** in your home folder’s **Applications** folder. The script leaves existing copies alone. To rebuild, quit Weave and move the old app aside first. Your workspace stays in place.
-
-</details>
+The installer leaves existing copies alone. To rebuild, quit Weave and move the old app aside first. Your workspace stays in place.
 
 ## What we’ve tested
 
-We’re designing Weave for Mac because that’s what we use. We don’t have a Windows computer to test it on. We’ve tested ChatGPT sign-in. We don’t have an Anthropic subscription to test Claude sign-in. The Claude option uses a separate Anthropic API key.
+We tested this preview on macOS 27.2.1. We’re designing Weave for Mac because that’s what we use. We don’t have a Windows computer to test it on. We’ve tested ChatGPT sign-in. We don’t have an Anthropic subscription to test Claude sign-in. The Claude option uses a separate Anthropic API key.
 
-[Build from source](BUILD.md) · [MIT licence](https://github.com/Kamentester/Weave-Terminal/blob/main/LICENSE) · [Report a problem](https://github.com/Kamentester/Weave-Terminal/issues)
+[Developer guide](BUILD.md) · [MIT licence](https://github.com/Kamentester/Weave-Terminal/blob/main/LICENSE) · [Report a problem](https://github.com/Kamentester/Weave-Terminal/issues)
