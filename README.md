@@ -10,12 +10,12 @@ Weave is a personal AI agent for consultants, analysts, and researchers who work
 
 ## Install Weave on your Mac
 
-**We recommend the [one-command installer](https://github.com/Kamentester/Weave-Terminal/blob/7d3ea2912eed8ea62dcf238673cb8eb25c63af32/install.sh).** It builds Weave on your Mac. You’ll need Apple silicon and macOS 14 or later.
+**We recommend the [one-command installer](https://github.com/Kamentester/Weave-Terminal/blob/bbaaad7b1125e926d23725664ce880bb0b80cecd/install.sh).** It builds Weave on your Mac. You’ll need Apple silicon and macOS 14 or later.
 
 Press **⌘ Space**, type **Terminal**, and press **Return**. Copy this line, paste it into Terminal, and press **Return**:
 
 ```sh
-curl -qfsSL https://raw.githubusercontent.com/Kamentester/Weave-Terminal/7d3ea2912eed8ea62dcf238673cb8eb25c63af32/install.sh | /bin/bash
+curl -qfsSL https://raw.githubusercontent.com/Kamentester/Weave-Terminal/bbaaad7b1125e926d23725664ce880bb0b80cecd/install.sh | /bin/bash
 ```
 
 If the installer asks for Apple’s Command Line Tools, run `xcode-select --install`. Finish the installation, then paste the Weave command again.
@@ -49,7 +49,9 @@ South is the only bid within budget. Once Weave finishes, close it. Reopen it wi
 
 ## How much of the job can you hand over?
 
-**The second opinion.** Type `/delegation` to bring in a second agent. Ask Weave to give a reviewer the original quotes and check the recommendation against them. The reviewer can flag a discrepancy without editing your draft.
+**The work behind the recommendation.** Ask Weave to track the quotes, the totals, and the committee draft. Each task gets its own folder. When you ask Weave to reopen North’s quote, it flags the totals and the draft for another check. Ask “What’s waiting?” when you return.
+
+Type `/` for five controls: `/new`, `/reload`, `/model`, `/thinking`, and `/quit`.
 
 **The follow-through.** When Weave asks permission, approve an action once, decline it, or allow it for the session where offered. If work stops halfway through and Weave can’t tell whether an action finished, you can continue without repeating it.
 
@@ -57,9 +59,9 @@ South is the only bid within budget. Once Weave finishes, close it. Reopen it wi
 
 ## What gets easier on the next assignment?
 
-Tell Weave, *“Whenever we compare bids, show me what’s included in year one.”* Weave picks up corrections as you work. Use `/learn review` to save a preference, or set a standing rule with `/rules add Check first-year charges separately`.
+Tell Weave, *“Whenever we compare bids, show me what’s included in year one.”* Ask to review your preferences, then choose which correction to save.
 
-Weave keeps your working rules separate from project notes, sources, and past mistakes. You want the habit of checking first-year charges to travel from one assignment to the next. North’s pricing belongs to this bid. Type `/memory` to inspect the notes.
+Weave keeps your working rules separate from project notes, sources, and past mistakes. You want the habit of checking first-year charges to travel from one assignment to the next. North’s pricing belongs to this bid.
 
 **Weave builds its own tools for recurring work.** Suppose each office uses a different name for the same cost category. Weave can try several ways to reconcile the labels, test them on examples, and activate a working rule automatically. Next month it can apply that rule directly.
 
