@@ -2,7 +2,7 @@
 
 **A personal AI assistant for consultants, analysts, and researchers.**
 
-Give Weave an assignment in plain English, from comparing supplier bids to finding contradictions in interview notes. It can work through the steps on its own, check the result, and bring you the questions that need a decision. It remembers where you left off and learns how you like the work done.
+Give Weave a brief in plain English. It can work through a stack of notes, run the numbers, and write a recommendation while you get on with something else. It learns from your corrections and can build small tools for jobs you do every week. No coding required.
 
 [Download Weave for Mac](https://github.com/Kamentester/Weave-Terminal/releases/download/v0.1.0-preview.1/Weave.dmg) · Apple silicon · macOS 14 or later · 100 MiB
 
@@ -14,31 +14,31 @@ It’s Thursday afternoon. You have three proposals, a week of interview notes, 
 
 > We now have £480,000. Compare all three proposals against the new ceiling. Include implementation costs. Flag anything the suppliers priced differently. Draft a one-page recommendation and give me the strongest argument against it. Show me where each figure came from.
 
-Weave can break the assignment into smaller jobs, run calculations, compare the results, and draft the brief. If one supplier quotes an annual fee and another quotes a three-year total, you can ask it to put both on the same basis. If a supplier left migration costs blank, you want a question for the supplier. Treating a blank as zero could make for a very expensive meeting.
+Weave can put annual fees and three-year quotes on the same footing, check the totals, and draft the brief. A blank beside migration costs deserves a follow-up question. Treating it as zero could make for a very expensive meeting.
 
-You decide what to recommend. If the committee wants a different spending limit, ask Weave to rerun the comparison and show which conclusions change.
+**Ask for a second pair of eyes.** Type `/delegation` to turn on extra help. Weave can give a separate reviewer a narrow job, such as checking every total against the original quotes. The reviewer can read the work and report discrepancies without changing your draft.
+
+**Choose where it should pause.** When Weave asks for permission, you can allow an action once, say no, or, where offered, allow that kind of work for the session. If an interruption leaves Weave unsure whether an action ran, you can continue without repeating it.
 
 ## Pick up the thread next week
 
-Every AI model has a limit on how much it can read at once. Weave keeps a searchable journal on your Mac and gives the model a smaller working set.
+Weave keeps a searchable journal on your Mac. It keeps your working rules and preferences separate from project notes, past mistakes, and sources. Type `/memory` to see what it has saved. Tell it, *“Finance approved the May figures. The April forecast is still in the folder for reference.”* It can record which source to use and bring that distinction back when it matters.
 
-**Automatic rollover** keeps a long assignment moving. As the conversation fills up, Weave carries recent exchanges, the latest task note when available, and relevant earlier material into the next stretch of work. It makes room locally, without asking a model to summarise the conversation.
+**Automatic rollover** keeps long assignments moving. Every AI model has a limit on how much it can read at once. As you approach that limit, Weave makes room locally. It carries forward recent exchanges, a task note when available, and relevant earlier material. You can keep working without starting a new chat or writing a handover.
 
-When the brief is ready, close the app and reopen it with the same provider profile. Ask, *“Who said migration was included? Find the original wording.”* Weave can look up the exchange, including earlier tool results. Check the passage before you rely on it. A search can miss something, and a supplier can change its mind.
+Reopen Weave with the same provider profile next week and ask, *“Who said migration was included? Find the original wording.”* Weave can retrieve earlier messages and tool results. Check the passage before you rely on it. A search can miss something, and a supplier can change its mind.
 
-## Teach it once. Refine it as you go.
+## How Weave learns on the job
 
-**Your preferences.** Tell Weave, *“Lead with the decision. Put assumptions beside the figures. Keep the background for the appendix.”* Weave picks up corrections as you work. Type `/learn review` to choose which ones to save.
+**Your preferences.** Tell Weave, *“Lead with the decision. Put assumptions beside the figures. Keep the background for the appendix.”* Weave records corrections it recognises and keeps track of failed attempts. Type `/learn review` to choose which preferences to save. For a standing instruction, try `/rules add Show all costs excluding VAT unless I ask otherwise`.
 
-**Your recurring work.** Suppose each regional office uses a different name for the same cost category. After a successful task, Weave can turn the clean-up into a small reusable tool. It tries different approaches on examples, checks the answers, and activates a working version automatically. The next report can use the same rule without asking a model to work it out again.
+**Your recurring work.** Suppose each regional office uses a different name for the same cost category. After a successful task, Weave can turn the clean-up into a small reusable tool. It tries different approaches on examples, checks the answers, and activates a working version automatically. Next week it can apply the same rule directly.
 
-**Small, tested updates.** When a new category appears, Weave can improve the tool and rerun the old examples alongside the new ones. You can inspect the result, disable a tool, or ask Weave to restore the previous version. Those updates apply to the tools it learns. You choose when to install a new version of the app.
+**Small, tested updates.** When a new category appears, Weave can improve the tool and rerun the old examples alongside the new ones. Ask Weave to inspect, disable, or roll back a tool. You decide when to update the app itself.
 
-## A lightweight workspace with a choice of models
+## A lightweight Mac app
 
-Weave keeps its working files, memory, and learned tools together on your Mac, separate from the app. Its 100 MiB download takes about 291 MiB on disk. You choose the AI model separately, so you can use a hosted service or a model running on your own computer.
-
-A local model needs its own disk space and memory. Choose one that supports tools if you want Weave to take action. The model you choose affects how much it can do independently.
+The app takes about 291 MiB on disk. Weave keeps working files, memory, and learned tools in a separate folder on your Mac. Choose a hosted service or run a model locally. Local models need additional disk space and memory. Choose one that supports tools if you want Weave to take action.
 
 ## Get started
 
@@ -56,7 +56,7 @@ For a work Mac, check your organisation’s software and data rules first. Hoste
 curl -qfsSL https://raw.githubusercontent.com/Kamentester/Weave-Terminal/v0.1.0-preview.1/install.sh | /bin/bash
 ```
 
-The [installer](install.sh) checks the download and installs Weave in your own Applications folder. It leaves an existing copy alone. To update, quit Weave and replace the app in Finder. Your work stays in your home folder.
+The [installer](https://github.com/Kamentester/Weave-Terminal/blob/v0.1.0-preview.1/install.sh) checks the download and installs Weave in your own Applications folder. It leaves an existing copy alone. To update, quit Weave and replace the app in Finder. Your work stays in your home folder.
 
 </details>
 
@@ -64,4 +64,4 @@ The [installer](install.sh) checks the download and installs Weave in your own A
 
 We’re designing Weave for Mac because that’s what we use. We don’t have a Windows computer to test it on. We’ve tested ChatGPT sign-in. We don’t have an Anthropic subscription to test Claude sign-in. The Claude option uses a separate Anthropic API key.
 
-[Build from source](BUILD.md) · [MIT licence](LICENSE) · [Report a problem](https://github.com/Kamentester/Weave-Terminal/issues)
+[Build from source](BUILD.md) · [MIT licence](https://github.com/Kamentester/Weave-Terminal/blob/main/LICENSE) · [Report a problem](https://github.com/Kamentester/Weave-Terminal/issues)
